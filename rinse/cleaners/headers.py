@@ -2,7 +2,18 @@
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
+
+UNIT_RE = re.compile(r"\bin\s+(lakhs?\b|crores?\b|rs\b|%)", re.I)
+
+
+def header_unit(name: object) -> Optional[str]:
+    """Read an explicit 'in <unit>' annotation without scaling the column."""
+    match = UNIT_RE.search(str(name))
+    if not match:
+        return None
+    unit = match.group(1).lower()
+    return "Rs." if unit == "rs" else unit.rstrip("s")
 
 
 def to_snake(name: object) -> str:

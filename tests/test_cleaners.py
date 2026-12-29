@@ -51,6 +51,23 @@ def test_headers():
     assert cols == ["sl_no", "district_name", "pass_pct", "district_name_2", "c_2021"]
 
 
+def test_header_units_follow_cleaned_names_without_rescaling():
+    raw = pd.DataFrame(
+        [[2, 4, 6, 8, 10, 12, 14, None]],
+        columns=["Amount (Rs. in lakh)", "Sales IN CRORE", "Cost in Rs.", "Rate in %",
+                 "Cost in Rs.", "Population in Lakhipur", "Margin %", "Unused in crore"],
+    )
+    df, report = clean_dataframe(raw)
+    assert report["units"] == {
+        "amount_rs_in_lakh": "lakh",
+        "sales_in_crore": "crore",
+        "cost_in_rs": "Rs.",
+        "rate_in_pct": "%",
+        "cost_in_rs_2": "Rs.",
+    }
+    assert df.iloc[0].tolist() == [2, 4, 6, 8, 10, 12, 14]
+
+
 def test_full_pipeline():
     raw = pd.DataFrame({
         "District": ["MYSORE", "Mysuru", "Total"],

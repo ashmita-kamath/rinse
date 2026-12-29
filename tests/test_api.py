@@ -16,6 +16,20 @@ def client(tmp_path, monkeypatch):
     return TestClient(app)
 
 
+def test_header_units_in_dataset_metadata(client, tmp_path):
+    from rinse.core import add_dataset
+
+    path = tmp_path / "grants.csv"
+    path.write_text("District,Amount (Rs. in lakh)\nMysuru,2\nHassan,5\n")
+    add_dataset(str(path), name="grants")
+
+    body = client.get("/datasets/grants").json()
+    assert body["cleaning"]["units"] == {"amount_rs_in_lakh": "lakh"}
+    assert {c["name"]: c["unit"] for c in body["columns"]} == {
+        "district": None, "amount_rs_in_lakh": "lakh",
+    }
+
+
 def test_rows_are_clean(client):
     body = client.get("/datasets/schools/rows").json()
     assert body["total"] == 8

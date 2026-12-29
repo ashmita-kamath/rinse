@@ -181,9 +181,11 @@ def get_dataset(con: sqlite3.Connection, name: str) -> Dict[str, Any]:
                     (name, meta["latest_version"])).fetchone()
     cleaning = json.loads(v["cleaning"])
     kinds = cleaning.get("kinds", {})
+    units = cleaning.get("units", {})
     meta["row_count"] = v["row_count"]
     meta["columns"] = [
-        {"name": c, "kind": kinds.get(c, "text"), "description": meta["descriptions"].get(c)}
+        {"name": c, "kind": kinds.get(c, "text"), "unit": units.get(c),
+         "description": meta["descriptions"].get(c)}
         for c in json.loads(v["columns"])
     ]
     meta["cleaning"] = cleaning

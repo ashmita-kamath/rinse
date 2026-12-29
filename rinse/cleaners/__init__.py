@@ -7,7 +7,7 @@ from typing import Any, Dict, Tuple
 import pandas as pd
 
 from .dates import is_date_column, parse_date
-from .headers import clean_headers
+from .headers import clean_headers, header_unit
 from .nulls import is_text, normalise_nulls
 from .numbers import numeric_column
 from .places import canonical_place, place_kind
@@ -33,11 +33,17 @@ def drop_junk_rows(df: pd.DataFrame, report: Dict[str, Any]) -> pd.DataFrame:
 def clean_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     report: Dict[str, Any] = {"renamed": {}, "kinds": {}, "notes": []}
     df = df.copy()
-    new_cols, renamed = clean_headers(list(df.columns))
+    original = list(df.columns)
+    new_cols, renamed = clean_headers(original)
     df.columns = new_cols
     report["renamed"] = renamed
     df = normalise_nulls(df)
     df = drop_junk_rows(df, report)
+    report["units"] = {}
+    for name, raw in zip(new_cols, original):
+        unit = header_unit(raw)
+        if unit and name in df.columns:
+            report["units"][name] = unit
 
     for col in df.columns:
         series = df[col]
